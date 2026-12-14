@@ -37,4 +37,18 @@ Main writes one event row per completed stimulus under `02_SSVEP_block/data/sub-
 
 ## EEG markers
 
-Marker output is opt-in. Add `--send-galea-markers` to send condition codes to the local Galea GUI Marker widget via UDP. The default port is 12340 and can be set with `--galea-marker-port`. For a parallel port, add `--send-parallel-triggers --parallel-address 0x0378`. Both send the condition code on the first stimulation flip. The parallel port resets to zero on the next flip.
+Marker output is opt-in. Add `--send-galea-markers` for the local Galea GUI Marker widget. The default UDP port is 12340 and can be set with `--galea-marker-port`. Start the widget receiver and the EEG recording before starting the task.
+
+Add `--send-lsl-markers` to publish an LSL stream named `GaleaPsychoPyMarkers`. Use `--lsl-stream-name` to set a different name and select that stream alongside Galea EEG in LabRecorder. Install the optional dependencies with `python -m pip install -r requirements-lsl.txt`. UDP-only recordings can use the base environment.
+
+To enable both outputs on the experiment computer, run the main script in the task's Python environment.
+
+```console
+python 02_SSVEP_block/ssvep_block_main.py --fullscreen --send-galea-markers --send-lsl-markers
+```
+
+Use the selected display's calibrated geometry with `--screen-index`, `--display-width-cm`, and `--viewing-distance-cm`. Fullscreen uses the actual drawable dimensions for degree-to-pixel conversion. Timing diagnostics record those dimensions and the framebuffer size.
+
+Every enabled output sends the condition code on the first stimulation flip. A parallel port is available through `--send-parallel-triggers --parallel-address 0x0378` and resets to zero on the following flip. Practice suppresses marker output. For a complete main run, compare the recorded marker order against the 32 rows in the task events TSV.
+
+See [Galea integration](../GALEA_INTEGRATION.md) for the GUI and recorder setup.

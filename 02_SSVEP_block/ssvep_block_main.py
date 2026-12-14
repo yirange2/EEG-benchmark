@@ -6,9 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import socket
 import statistics
-import struct
 import sys
 from contextlib import ExitStack
 from dataclasses import dataclass
@@ -18,8 +16,10 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 sys.path.append(str(BASE_DIR.parent / "02-SSVEP"))
+sys.path.append(str(BASE_DIR.parent))
 
 import ssvep_task as original
+from galea_pilot_markers import GaleaUdpMarkers, LslMarkers
 
 
 CENTER_DEG = (0, 0)
@@ -167,13 +167,15 @@ def run_experiment(args: argparse.Namespace, repetitions: int) -> int:
             marker_senders.append(parallel_port.setData)
             trigger_modes.append(f"parallel:{args.parallel_address:#x}")
         if not args.practice and args.send_galea_markers:
-            udp = resources.enter_context(socket.socket(socket.AF_INET, socket.SOCK_DGRAM))
-
-            def send_galea_marker(code: int) -> None:
-                udp.sendto(struct.pack(">d", code), ("127.0.0.1", args.galea_marker_port))
-
-            marker_senders.append(send_galea_marker)
+            galea = GaleaUdpMarkers(args.galea_marker_port)
+            resources.callback(galea.close)
+            marker_senders.append(galea.send)
             trigger_modes.append(f"galea-udp:{args.galea_marker_port}")
+        if not args.practice and args.send_lsl_markers:
+            lsl = LslMarkers("ssvepblock", args.lsl_stream_name)
+            resources.callback(lsl.close)
+            marker_senders.append(lsl.send)
+            trigger_modes.append(f"lsl:{args.lsl_stream_name}")
 
         win = visual.Window(
             size=window_size, fullscr=args.fullscreen, screen=args.screen_index,
@@ -181,6 +183,11 @@ def run_experiment(args: argparse.Namespace, repetitions: int) -> int:
             waitBlanking=True, checkTiming=False, allowGUI=not args.fullscreen, useRetina=True,
         )
         resources.callback(win.close)
+        drawable_size = tuple(int(value) for value in win.size)
+        framebuffer_size = tuple(int(value) for value in win.frameBufferSize)
+        if args.fullscreen:
+            screen_size = drawable_size
+            monitor.setSizePix(screen_size)
         win.mouseVisible = False
         logging.console.setLevel(logging.WARNING)
         circle = visual.Circle(
@@ -311,6 +318,8 @@ def run_experiment(args: argparse.Namespace, repetitions: int) -> int:
             "display": {
                 "screen_size_px": screen_size,
                 "requested_window_size_px": window_size,
+                "window_size_px": drawable_size,
+                "framebuffer_size_px": framebuffer_size,
                 "display_width_cm": args.display_width_cm,
                 "viewing_distance_cm": args.viewing_distance_cm,
                 "fullscreen": args.fullscreen,
@@ -353,6 +362,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--parallel-address", type=lambda address: int(address, 0), default=0x0378)
     parser.add_argument("--send-galea-markers", action="store_true", help="send onset codes to the local Galea GUI")
     parser.add_argument("--galea-marker-port", type=int, default=12340)
+    parser.add_argument("--send-lsl-markers", action="store_true", help="publish onset codes on an LSL Markers stream")
+    parser.add_argument("--lsl-stream-name", default="GaleaPsychoPyMarkers")
     args = parser.parse_args(argv)
     if not 1 <= args.galea_marker_port <= 65535:
         parser.error("--galea-marker-port must be between 1 and 65535")
