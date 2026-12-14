@@ -17,6 +17,10 @@ unless requested. Practice programs send no markers and save no task data.
    python 02-SSVEP/ssvep_main.py --participant pilot01 --run 01 --send-galea-markers
    ```
 
+   For the [single-target SSVEP block task](02_SSVEP_block/README.md), use
+   `02_SSVEP_block/ssvep_block_main.py`. Its onset codes are 12, 15, 20, and
+   1 for the static block. A complete main run contains 32 events.
+
 5. After the task completes, stop the GUI recording and compare its EEG Marker
    channel with the saved task event codes. Interrupted trials can have an EEG
    onset marker without a completed row in the task table.
@@ -45,17 +49,17 @@ validate display latency independently when precise timing is required.
 
 ## Display and audio
 
-Main and practice tasks open fullscreen by default on display index 0. Use
-`--windowed` for a window or `--screen-index N` to select another display.
-Smoke tests stay windowed. Timing metadata records the actual drawable and
-framebuffer sizes. Degree-based tasks update monitor pixel dimensions for
-fullscreen presentation, while retaining the repository's existing physical
-monitor defaults and geometry overrides.
+EOEC, four-target SSVEP, Face/N170, and Flanker open fullscreen by default on
+display index 0. Use `--windowed` for a window. The SSVEP block task keeps
+its windowed default and accepts `--fullscreen`. Use `--screen-index N` to
+select another display. Smoke tests stay windowed. Timing metadata records
+the actual drawable and framebuffer sizes. Degree-based tasks use the
+fullscreen drawable dimensions and retain the repository's existing
+monitor geometry defaults and overrides.
 
-Actual pixels are not a visual-angle calibration. Measure/configure display
-width and viewing distance for the apparatus; a virtual desktop additionally
-needs its angular geometry and compositor timing validated. The IMMERSE
-pilot's uncalibrated Varjo geometry is deliberately not a default here.
+Measure and configure the active display width and viewing distance for
+your apparatus. A virtual desktop requires its own angular geometry and
+compositor timing checks.
 
 EOEC uses the current Windows default output when no device is specified.
 Use `--audio-device "DEVICE NAME"` to select an output available to PsychoPy.
