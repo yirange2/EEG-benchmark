@@ -21,3 +21,11 @@ Icon?
 
 # Logs
 *.log
+
+# KDEF images may not be redistributed (non-commercial research licence).
+# Rebuild locally with 03-Face_emotion/tools/build_kdef_stimuli.py.
+KDEF_and_AKDEF/
+03-Face_emotion/stimuli/faces_fear/
+03-Face_emotion/stimuli/faces_anger/
+03-Face_emotion/tools/kdef_processing_log.json
+lbfmodel.yaml
