@@ -17,6 +17,7 @@ TASKS = {
     'eoec': ('01-EOEC/EOEC_task.py', [11, 12]),
     'ssvep': ('02-SSVEP/ssvep_task.py', [12, 15, 20, 1]),
     'n170': ('03-Face/n170_task.py', [1, 40, 41, 80, 101, 140, 141, 180, 201, 202]),
+    'n170emotion': ('03-Face_emotion/n170_emotion_task.py', [1, 20, 81, 90, 91, 100, 41, 80, 101, 140, 141, 180, 201, 202]),
     'flanker': ('04-Flanker/flanker_task.py', [11, 12, 21, 22, 111, 211, 112, 212, 121, 221, 122, 222]),
 }
 
